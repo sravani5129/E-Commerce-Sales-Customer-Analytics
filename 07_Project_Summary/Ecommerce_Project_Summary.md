@@ -2,42 +2,36 @@
 
 ## 1. Project Overview
 
-This project converts a 100,000-row synthetic e-commerce dataset into a multi-tool analytics deliverable using SQL, Python, and Microsoft Power BI.
+This project analyzes a synthetic e-commerce dataset containing 100,000 purchase/customer records using MySQL, Python, Pandas, NumPy, Matplotlib, Microsoft Power BI, and DAX. It combines data validation, SQL analysis, Python exploratory data analysis (EDA), and an interactive three-page dashboard.
 
-The workbook was kept as an untouched raw source, then loaded into a cleaned analytical CSV for validation and reporting. The analysis covers:
+The raw workbook is retained unchanged. The cleaned analytical CSV preserves the source values and adds validation flags. `TotalAmount` is the available sales measure; it represents sales, not profit.
 
-- Total sales represented by `TotalAmount`
-- Geographic, category, product, device, and referral-source distributions
-- Purchase-date trends
-- Customer age and gender distributions
-- Review-score and session-duration summaries
-- Discount-field consistency
-- Data-quality validation
+## 2. Project Objectives
 
-### Objectives
+- Inspect the dataset structure and assess its quality.
+- Validate sales arithmetic and identify inconsistent source fields.
+- Analyze sales by time, country, category, product, device, and referral source.
+- Describe customer demographics and session duration.
+- Build reproducible SQL and Python analyses and an interactive Power BI report.
+- Distinguish supported findings from analyses the available data cannot support.
 
-1. Establish the actual structure and quality of the dataset.
-2. Validate the available sales amount and identify inconsistent source fields.
-3. Build reproducible SQL and Python analyses.
-4. Create a three-page Power BI dashboard with verified KPIs and charts.
-5. Clearly distinguish valid findings from unsupported or unreliable measures.
+## 3. Dataset Information
 
-The project does **not** claim profit or margin because the source has no cost or profit field. It also does not claim repeat-customer behavior because all 100,000 `UserID` values are unique. Discount-impact conclusions are excluded because the discount flag and `TotalAmount` are not reliably related.
+### Source and grain
 
-## 2. Dataset and Actual Columns
+- Raw workbook: [`01_Raw_Data/Ecommerce_Dataset_Analytics.xlsx`](../01_Raw_Data/Ecommerce_Dataset_Analytics.xlsx)
+- Worksheet used: `ecommerce_synthetic_dataset`
+- Source rows: 100,000, with 21 original fields
+- Cleaned data: [`02_Cleaned_Data/ecommerce_cleaned.csv`](../02_Cleaned_Data/ecommerce_cleaned.csv), with 100,000 rows and 33 columns (21 source fields plus 12 validation flags)
+- Purchase-date coverage: 2021-01-01 to 2022-01-01
 
-### Source
+Each row represents one synthetic purchase/customer record. Every `UserID` occurs once. The dataset is not a full order or fulfillment system and contains no order ID, cost, profit, city/region, or shipping/delivery fields.
 
-- Raw Excel workbook: [`01_Raw_Data/Ecommerce_Dataset_Analytics.xlsx`](../01_Raw_Data/Ecommerce_Dataset_Analytics.xlsx)
-- Workbook sheet used for analysis: `ecommerce_synthetic_dataset`
-- Workbook also contains an empty `Sheet1`
-- Raw dataset: 100,000 rows and 21 original fields
+### Original fields
 
-### Original data columns
-
-| Column | Description |
+| Field | Description |
 |---|---|
-| `UserID` | Unique identifier for each synthetic customer record |
+| `UserID` | Unique identifier for a customer record |
 | `UserName` | Customer name text |
 | `Age` | Customer age |
 | `Gender` | Customer gender category |
@@ -59,326 +53,203 @@ The project does **not** claim profit or margin because the source has no cost o
 | `DeviceType` | Device used |
 | `ReferralSource` | Referral acquisition source |
 
-The dataset is synthetic and is structured as one purchase/customer record per row. It is not a complete order-transactions system: it has no order ID, cost, profit, delivery, region, city, or shipping fields.
+### Validation flags
 
-### Cleaned analytical CSV
+The cleaned CSV adds `SalesAmountValidated`, `DiscountConsistencyValidated`, `ReviewScoreValid`, `SignUpDateBeforePurchase`, `PurchaseDateBeforeLastLogin`, `AgeValid`, `PriceValid`, `QuantityValid`, `TotalAmountValid`, `DiscountRateValid`, `SessionDurationValid`, and `DatesValid`.
 
-[`02_Cleaned_Data/ecommerce_cleaned.csv`](../02_Cleaned_Data/ecommerce_cleaned.csv) contains the 21 original columns plus 12 validation flags, for 33 columns.
+## 4. Tools and Technologies
 
-The 12 validation columns are:
+| Tool or technology | Use |
+|---|---|
+| MySQL 8 | Read-only SQL queries and aggregations |
+| Python | Reproducible exploratory analysis |
+| Pandas | CSV loading, validation, grouping, and summaries |
+| NumPy | Numeric summaries and sales-formula comparison |
+| Matplotlib | EDA charts |
+| Microsoft Power BI Desktop | Interactive dashboard pages and visuals |
+| DAX | KPI and analytical measures |
+| Excel | Original workbook data source |
 
-- `SalesAmountValidated`
-- `DiscountConsistencyValidated`
-- `ReviewScoreValid`
-- `SignUpDateBeforePurchase`
-- `PurchaseDateBeforeLastLogin`
-- `AgeValid`
-- `PriceValid`
-- `QuantityValid`
-- `TotalAmountValid`
-- `DiscountRateValid`
-- `SessionDurationValid`
-- `DatesValid`
+## 5. Project Folder Structure
 
-## 3. Data Cleaning and Validation
+The structure below reflects the current project files, including the three dashboard screenshots and PDF export.
 
-The raw Excel file was not modified. The cleaned CSV preserves the source values and adds validation flags.
+```text
+Ecommerce_Sales_Customer_Analytics/
+├── Ecommerce_Dataset_Analytics.xlsx
+├── E_Commerce_Sales_Customer_Analytics_Project_Guide (1).pdf
+├── README.md
+├── page1_executive_sales.png
+├── page2_customer_engagement.png
+├── page3_product_discount.png
+├── 01_Raw_Data/
+│   └── Ecommerce_Dataset_Analytics.xlsx
+├── 02_Cleaned_Data/
+│   └── ecommerce_cleaned.csv
+├── 03_SQL/
+│   └── ecommerce_analysis.sql
+├── 04_Python/
+│   ├── ecommerce_eda.py
+│   └── charts/
+│       ├── customer_age_by_gender.png
+│       ├── discount_data_quality.png
+│       ├── monthly_sales_trend.png
+│       ├── review_score_quality.png
+│       ├── sales_by_category.png
+│       ├── sales_by_country.png
+│       ├── sales_by_device_type.png
+│       └── sales_by_referral_source.png
+├── 05_PowerBI/
+│   └── E-Commerce_Sales_Customer_Analytics.pbix
+├── 06_Dashboard_Export/
+│   └── E-Commerce Dashboard.pdf
+└── 07_Project_Summary/
+    └── Ecommerce_Project_Summary.md
+```
 
-### Basic quality checks
+## 6. Data Cleaning and Validation
 
-- 100,000 rows
-- 33 columns in the cleaned CSV
-- No missing values
-- No fully duplicated rows
-- 100,000 unique `UserID` values
-- 8,999 unique `ProductID` values
-- 100,000 purchase/customer records
+The raw Excel workbook was not modified. The cleaned CSV retains source values and adds validation flags; questionable values are identified rather than silently altered.
 
-### Sales validation
+### Structural and sales checks
 
-`TotalAmount` was compared with `Price * Quantity`.
+- The cleaned dataset has 100,000 rows and 33 columns.
+- No missing values or fully duplicated rows were found.
+- There are 100,000 unique `UserID` values and 8,999 unique `ProductID` values.
+- `TotalAmount` was compared with `Price * Quantity` across all 100,000 rows; no formula mismatches were found.
+- `TotalAmount` is therefore used as the available sales measure, not as profit.
 
-- Comparable rows: 100,000
-- Formula mismatches: 0
-- Sales amount was therefore accepted as the available sales measure.
+### Date and field checks
 
-### Numeric and date validation
-
-- `Age`, `Price`, `Quantity`, `TotalAmount`, `DiscountRate`, `ReviewScore`, and `SessionDuration` contain no missing or non-numeric values.
-- `SignUpDate` range: 2020-01-01 to 2022-12-31
-- `PurchaseDate` range: 2021-01-01 to 2022-01-01
-- `LastLogin` range: 2023-11-10 to 2024-11-08
-- `PriceValid`, `QuantityValid`, `TotalAmountValid`, `DiscountRateValid`, `SessionDurationValid`, `AgeValid`, and `DatesValid` are true for all 100,000 rows.
-- 50,188 rows pass `SignUpDateBeforePurchase`; 49,812 have signup dates after purchase and are flagged.
+- `SignUpDate`: 2020-01-01 to 2022-12-31.
+- `PurchaseDate`: 2021-01-01 to 2022-01-01.
+- `LastLogin`: 2023-11-10 to 2024-11-08.
+- `PriceValid`, `QuantityValid`, `TotalAmountValid`, `DiscountRateValid`, `SessionDurationValid`, `AgeValid`, and `DatesValid` are true for all records.
+- 49,812 rows have a signup date after the purchase date and are flagged; this may reflect synthetic date generation.
 - `PurchaseDateBeforeLastLogin` is true for all rows.
 
-### Discount validation
+### Discount and review-score checks
 
-`HasDiscountApplied` was compared with whether `DiscountRate` is nonzero.
+- The source discount flag was compared with whether `DiscountRate` is nonzero. There are 50,264 inconsistent records (`DiscountConsistencyValidated = FALSE`).
+- No discount or sales values were changed; this inconsistency does not establish discount impact.
+- Review scores were checked against the valid 1–5 range. Source scores range from -0.6 to 8.6.
+- 85,102 scores are valid; 14,898 are outside the 1–5 range and flagged.
+- The average source review score is 4.006239; the average valid review score is 3.739813 (displayed as 3.74).
 
-- 50,264 discount inconsistencies were identified.
-- 50,264 rows are flagged by `DiscountConsistencyValidated = FALSE`.
-- The flag is aligned with the recomputed comparison.
-- No discount values or sales values were altered.
+## 7. SQL Analysis
 
-This is a field-consistency issue, not evidence that a discount changed sales.
+[`03_SQL/ecommerce_analysis.sql`](../03_SQL/ecommerce_analysis.sql) is a MySQL 8 script containing 14 `SELECT` queries. It does not create, change, or delete database objects or data.
 
-### Review-score validation
+The queries cover record counts, total sales and quantity, average sales per record, country and category comparisons, top products, monthly sales, customer age and gender, device and referral-source summaries, discount consistency, review-score validity, and overall data-quality counts.
 
-The source review scale was checked against the 1-to-5 boundary.
+`SUM(TotalAmount)` is used for sales, and `COUNT(DISTINCT UserID)` counts unique customer records. Average sales is per record, not average order value. Profit, discount impact, repeat-customer, RFM, and delivery analyses are unsupported by the available fields and data grain.
 
-- Minimum source score: -0.6
-- Maximum source score: 8.6
-- 85,102 scores within 1-to-5
-- 14,898 scores outside 1-to-5
-- Average source review score: 4.006239
-- Average valid review score: 3.739813
+## 8. Python Exploratory Data Analysis
 
-The invalid scores remain in the cleaned CSV and are identified through `ReviewScoreValid`.
+[`04_Python/ecommerce_eda.py`](../04_Python/ecommerce_eda.py) reads the cleaned CSV without modifying it. It validates expected columns, missing and duplicate values, date and numeric fields, validation flags, descriptive statistics, and the `Price * Quantity` sales formula.
 
-## 4. SQL Analysis
+The script uses Pandas for loading and analysis, NumPy for numeric summaries and formula comparison, and Matplotlib for charts.
 
-[`03_SQL/ecommerce_analysis.sql`](../03_SQL/ecommerce_analysis.sql) is a MySQL 8 script containing SELECT-only checks and aggregations. It does not create or modify database objects.
+### Generated charts
 
-The script covers:
-
-1. Record count
-2. Total sales
-3. Total quantity
-4. Average sales amount per record
-5. Country sales and quantity
-6. Category sales and quantity
-7. Top 10 products
-8. Calendar-month sales
-9. Age and gender customer summaries
-10. Device-type summaries
-11. Referral-source summaries
-12. Discount consistency
-13. Review-score validity
-14. Overall discount and review quality counts
-
-Key SQL design decisions:
-
-- `SUM(TotalAmount)` is used for sales.
-- `COUNT(DISTINCT UserID)` is used for unique record/customer counts.
-- `DISTINCTCOUNT(UserID)` does not imply repeat behavior because each customer ID occurs once.
-- Average sales is described as average sales amount per record, not average order value.
-- Discount-impact, profit, RFM, repeat-customer, and delivery analyses are excluded because the required fields or grain are unavailable.
-
-## 5. Python EDA
-
-[`04_Python/ecommerce_eda.py`](../04_Python/ecommerce_eda.py) loads the cleaned CSV, does not overwrite it, validates the 33 expected columns, and writes charts to [`04_Python/charts/`](../04_Python/charts/).
-
-### Libraries used
-
-- **Pandas:** CSV loading, column/type inspection, missing-value and duplicate checks, grouping, and descriptive summaries
-- **NumPy:** array-based descriptive statistics and `np.isclose` sales-formula validation
-- **Matplotlib:** bar charts, histogram, and line-chart generation
-
-### Verified descriptive results
-
-| Measure | Verified result |
-|---|---|
-| Full-dataset total sales | 126,085,235.97 |
-| 2021 sales | 125,767,967.69 |
-| 2022 January partial-month sales | 317,268.28 |
-| Total quantity | 249,569 |
-| Average sales amount per record | 1,260.8523597 |
-| Mean age | 43.46081 |
-| Median age | 43 |
-| Mean session duration | 62.408836 |
-
-### Country findings
-
-| Country | Total sales |
-|---|---:|
-| Canada | 21,173,595.80 |
-| USA | 21,159,329.31 |
-| UK | 21,133,151.41 |
-| Australia | 20,945,705.99 |
-| India | 20,859,712.74 |
-| Germany | 20,813,740.72 |
-
-Country totals are close, with Canada highest and Germany lowest.
-
-### Category findings
-
-| Category | Total sales |
-|---|---:|
-| Accessories | 31,563,959.61 |
-| Books | 31,530,068.10 |
-| Apparel | 31,513,438.23 |
-| Electronics | 31,477,770.03 |
-
-The category totals are closely grouped.
-
-### Device and referral findings
-
-Device sales:
-
-- Mobile: 42,463,476.54
-- Tablet: 42,169,838.00
-- Desktop: 41,451,921.43
-
-Referral-source sales:
-
-- Ad Campaign: 31,753,428.05
-- Email Marketing: 31,681,040.72
-- Organic Search: 31,454,335.05
-- Social Media: 31,196,432.15
-
-## 6. Generated Python Charts
-
-### Sales by Country
+#### Sales by Country
 
 ![Sales by Country](../04_Python/charts/sales_by_country.png)
 
-### Sales by Category
+#### Sales by Category
 
 ![Sales by Category](../04_Python/charts/sales_by_category.png)
 
-### Monthly Sales Trend
+#### Monthly Sales Trend
 
 ![Monthly Sales Trend](../04_Python/charts/monthly_sales_trend.png)
 
-The monthly series ranges from 2021-01 through 2022-01. January 2022 contains only 267 records and 317,268.28 in sales, so it is a partial-month period rather than a complete monthly comparison.
+January 2022 contains 267 records and 317,268.28 in sales, so it is a partial month rather than a complete monthly comparison.
 
-### Customer Age Distribution by Gender
+#### Customer Age Distribution by Gender
 
 ![Customer Age by Gender](../04_Python/charts/customer_age_by_gender.png)
 
-The observed age range is 18 to 69. Gender totals are 33,193 Female, 33,269 Male, and 33,538 Non-Binary.
-
-### Sales by Device Type
+#### Sales by Device Type
 
 ![Sales by Device Type](../04_Python/charts/sales_by_device_type.png)
 
-### Sales by Referral Source
+#### Sales by Referral Source
 
 ![Sales by Referral Source](../04_Python/charts/sales_by_referral_source.png)
 
-### Discount Field Consistency
+#### Discount Field Consistency
 
 ![Discount Data Quality](../04_Python/charts/discount_data_quality.png)
 
-### Review-Score Distribution and Validation Range
+#### Review-Score Distribution and Validation Range
 
 ![Review Score Quality](../04_Python/charts/review_score_quality.png)
 
-## 7. Power BI Dashboard
+## 9. Power BI Dashboard Details
 
-The interactive report is [`05_PowerBI/Ecommerce_Sales_Customer_Analytics.pbix`](../05_PowerBI/Ecommerce_Sales_Customer_Analytics.pbix). A read-only snapshot is [`06_Dashboard_Export/Ecommerce_Dashboard.pdf`](../06_Dashboard_Export/Ecommerce_Dashboard.pdf).
-
-The report contains three 1920 x 1080 pages:
+The interactive report is [`05_PowerBI/E-Commerce_Sales_Customer_Analytics.pbix`](../05_PowerBI/E-Commerce_Sales_Customer_Analytics.pbix). The PDF export is [`06_Dashboard_Export/E-Commerce Dashboard.pdf`](../06_Dashboard_Export/E-Commerce%20Dashboard.pdf).
 
 ### Page 1 — Executive Sales Overview
 
-The page displays:
+- **KPIs:** Total Sales, Units Sold, Purchase Records, Unique UserIDs, Average Sales per Record, Distinct Products, Discount Inconsistency Records, Invalid Review Score Records, and Average Valid Review Score.
+- **Visuals:** Monthly Sales Trend, Sales by Country, Sales by Category, Sales by Device Type, and Sales by Referral Source.
+- **Slicers:** Purchase Date, Country, and Category.
+- **Context:** The page clarifies that sales represent `TotalAmount`, not profit, and that January 2022 contains partial-month data.
 
-- Total Sales
-- Units Sold
-- Purchase Records
-- Unique Customers
-- Average Sales per Record
-- Distinct Products
-- Discount Inconsistency Records
-- Invalid Review Score Records
-- Average Valid Review Score
-- Monthly Sales Trend
-- Sales by Category
-- Sales by Country
-- Sales by Device Type
-- Sales by Referral Source
-- Purchase Date, Country, and Category slicers
-
-The page includes the note that sales represent `Total Amount`, not profit, and that January 2022 is partial-month data.
-
-The PDF snapshot reports 125.77M for the selected 2021 period, 249K units, 100K purchase records, and 100K unique users. The full cleaned CSV reports 126.085M across all 2021-2022-01 values.
+![Executive Sales Overview](../page1_executive_sales.png)
 
 ### Page 2 — Customer & Engagement Analysis
 
-The page displays:
+- **KPIs:** Total Customers and Average Session Duration.
+- **Visuals:** Customers by Age & Gender, Customers by Country, Review Score Distribution, Customers by Referral Source, Average Session Duration by Device, and Average Session Duration by Age.
+- **Slicers:** Gender, Country, Device Type, and Referral Source.
+- **Context:** Customer engagement is descriptive; each `UserID` appears once.
 
-- Customer age and gender distributions
-- Customers by country
-- Total sales by device type
-- Customer counts by referral source
-- Average session duration by device
-- Average session duration by age
-- Total Customers KPI
-- Average Session Duration KPI
-- Gender, Country, Device Type, and Referral Source slicers
-
-The page states that customer engagement metrics are descriptive and that each `UserID` appears once in the dataset.
+![Customer & Engagement Analysis](../page2_customer_engagement.png)
 
 ### Page 3 — Product & Discount Analysis
 
-The page displays:
+- **KPIs:** Distinct Products, Discount Inconsistency Records, and Invalid Review Score Records.
+- **Visuals:** Sales by Product Name, Average Valid Review Score by Category, Discount Data Quality, and Valid Review Score Distribution.
+- **Slicers:** Category, Product Name, Discount Applied, and Review Score Valid.
+- **Context:** Data-quality flags identify inconsistent or invalid records. Sales use `TotalAmount` and do not account for discounts.
 
-- Distinct Products KPI
-- Discount Inconsistency Records KPI
-- Invalid Review Score Records KPI
-- Sales by Product Name
-- Average Valid Review Score by Category
-- Discount Data Quality
-- Valid Review Score distribution
-- Category, Product Name, Discount Applied, and Review Score Valid slicers
+![Product & Discount Analysis](../page3_product_discount.png)
 
-The page states that discount consistency and review-score flags identify records with data-quality issues. It also states that sales use `TotalAmount` and do not account for discounts.
-
-Product-name sales in the cleaned data range from 17.829M for Shoes to 18.181M for Book.
-
-## 8. Actual DAX Measures
-
-The measures below were extracted from the embedded model in the `.pbix` file.
+## 10. DAX Measures
 
 ```DAX
 Total Sales =
 SUM(ecommerce_cleaned[TotalAmount])
-```
 
-```DAX
 Units Sold =
 SUM(ecommerce_cleaned[Quantity])
-```
 
-```DAX
 Purchase Records =
 COUNTROWS(ecommerce_cleaned)
-```
 
-```DAX
 Unique UserIDs =
 DISTINCTCOUNT(ecommerce_cleaned[UserID])
-```
 
-```DAX
 Average Sales per Record =
 DIVIDE([Total Sales], [Purchase Records])
-```
 
-```DAX
 Distinct Products =
 DISTINCTCOUNT(ecommerce_cleaned[ProductID])
-```
 
-```DAX
 Discount Inconsistency Records =
 CALCULATE(
     COUNTROWS(ecommerce_cleaned),
     ecommerce_cleaned[DiscountConsistencyValidated] = FALSE()
 )
-```
 
-```DAX
 Invalid Review Score Records =
 CALCULATE(
     COUNTROWS(ecommerce_cleaned),
     ecommerce_cleaned[ReviewScoreValid] = FALSE()
 )
-```
 
-```DAX
 Average Valid Review Score =
 CALCULATE(
     AVERAGE(ecommerce_cleaned[ReviewScore]),
@@ -386,39 +257,68 @@ CALCULATE(
 )
 ```
 
-## 9. Key Findings
+## 11. Key Performance Indicators
 
-1. The full cleaned dataset contains 100,000 records and 126,085,235.97 in validated sales amount.
-2. `TotalAmount` exactly matches `Price * Quantity` across all comparable rows.
-3. Country sales are evenly distributed: Canada is highest at 21.1736M and Germany is lowest at 20.8137M.
-4. Category sales are also closely distributed, with a maximum category difference of approximately 86,000.
-5. 2021 monthly sales range from 9.586M in February to 10.833M in January.
-6. January 2022 contains only 267 records and is not comparable with the complete 2021 monthly periods.
-7. Mobile is the highest-sales device category at 42.4635M, while Desktop is lowest at 41.4519M.
-8. Ad Campaign is the highest-sales referral source at 31.7534M; Social Media is lowest at 31.1964M.
-9. The age range is 18 to 69, with mean age 43.46.
-10. 50,264 records have inconsistent discount fields and 14,898 records have invalid review scores.
-11. The average review score for records that pass the 1-to-5 validation is 3.739813.
+| KPI | Verified dashboard value |
+|---|---:|
+| Total Sales | 126.09M |
+| Units Sold | 250K |
+| Purchase Records | 100K |
+| Unique UserIDs | 100K |
+| Average Sales per Record | 1.26K |
+| Distinct Products | 9K |
+| Discount Inconsistency Records | 50K |
+| Invalid Review Score Records | 15K |
+| Average Valid Review Score | 3.74 |
+| Average Session Duration | 62.41 |
 
-## 10. Data Quality Limitations
+## 12. Key Business Findings
 
-- The data is synthetic and not from a real company.
-- The grain is one purchase/customer record per row, not separate order lines or delivery records.
-- Every `UserID` is unique, so repeat-customer, loyalty, and frequency analyses are not supported.
-- No cost or profit column exists, so profit, margin, and profit trend claims cannot be made.
-- No order identifier exists, so an order count or average order value cannot be calculated. `Purchase Records` and average sales per record are used instead.
-- The discount flag and discount rate do not consistently align with `TotalAmount`; discount impact cannot be inferred.
-- 14,898 review scores fall outside 1-to-5 and should not be included in a valid review-score average.
-- 49,812 rows have signup dates later than purchase dates, although this rule may reflect synthetic-date generation rather than a real transaction issue.
-- The source has no city or region field, only `Country`.
-- There is no delivery date or delivery status, so delivery-duration and on-time analysis is unavailable.
-- The 2022-01 period is partial and should not be used as a complete monthly comparison.
-- Country, category, device, and referral findings describe the synthetic snapshot and should not be generalized to real business performance.
+These are descriptive findings from the synthetic dataset, not claims about a real business:
 
-## 11. Project Conclusion
+1. **Sales arithmetic:** Full-dataset sales are 126.09M across 100K purchase records, and total quantity is 250K. `TotalAmount` matched `Price * Quantity` in all 100,000 comparable rows.
+2. **Partial final month:** January 2022 contains 267 records and 317,268.28 in sales; it is not comparable to a complete month.
+3. **Segment distribution:** Sales are closely distributed across countries, categories, device types, and referral sources.
+4. **Customer records:** All 100K UserIDs are unique, so the data describes individual records and does not support repeat-customer behavior.
+5. **Data quality:** There are 50K discount-inconsistency records and 15K invalid review-score records. The average valid review score is 3.74.
+6. **Engagement:** Average session duration is 62.41 in the dataset's recorded duration units.
 
-This project establishes a complete, reproducible analytics workflow around the available data. It uses a retained raw workbook, a cleaned and validated CSV, MySQL 8 SQL analysis, Python/Pandas/NumPy/Matplotlib EDA, and a three-page Power BI report.
+## 13. Data Quality Issues and Limitations
 
-The central findings are that the dataset is complete in row structure and sales arithmetic, but contains meaningful field-quality problems in discount consistency and review-score validity. `TotalAmount` is reliable for sales aggregation, and the 100,000 unique IDs should be treated as unique customer records rather than evidence of repeat behavior.
+- The dataset is synthetic and contains one purchase/customer record per row.
+- Every `UserID` is unique; repeat-customer, retention, loyalty, and RFM analysis are unsupported.
+- `TotalAmount` represents sales, not profit. No cost or profit field is available.
+- There is no order ID, so order count and average order value cannot be calculated.
+- Discount flags and rates are inconsistent; discount impact cannot be inferred.
+- Review scores outside 1–5 are flagged and excluded from the valid-score average.
+- 49,812 rows have signup dates after purchase dates; this may reflect synthetic date generation.
+- City/region and shipping/delivery fields are not available.
+- January 2022 is a partial month.
+- Findings describe this synthetic dataset and should not be generalized to real-world business performance.
 
-The resulting dashboard provides a clear executive sales view, a demographic and engagement view, and a product and data-quality view. Unsupported analyses are intentionally omitted, making the conclusions consistent with the actual source fields.
+## 14. Project Workflow
+
+1. Inspect the raw Excel workbook and dataset structure.
+2. Retain the raw source and use the cleaned CSV with validation flags.
+3. Validate sales arithmetic, dates, numeric fields, discount consistency, and review-score ranges.
+4. Run MySQL `SELECT` queries for data checks and descriptive aggregations.
+5. Use Python, Pandas, NumPy, and Matplotlib for EDA and chart generation.
+6. Define DAX measures and build the three-page Power BI report.
+7. Compare report results with full-dataset figures while accounting for slicers.
+8. Document supported findings and clearly state limitations.
+
+## 15. Skills Demonstrated
+
+- Data profiling, cleaning, and quality validation
+- SQL querying and aggregation in MySQL
+- Python EDA with Pandas and NumPy
+- Visualization with Matplotlib and Power BI
+- DAX measure development
+- KPI definition and dashboard design
+- Communicating findings with appropriate caveats
+
+## 16. Project Conclusion
+
+This project delivers an end-to-end analytics workflow using MySQL, Python, Pandas, NumPy, Matplotlib, Power BI, and DAX. The three-page dashboard summarizes sales, customer and engagement patterns, and product and data-quality results.
+
+The conclusions remain grounded in the available data: sales represent `TotalAmount`, not profit; each `UserID` is unique, so repeat-customer analysis is unsupported; discount impact cannot be established; and January 2022 is a partial month.
